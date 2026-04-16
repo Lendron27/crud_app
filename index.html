@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard Utenti</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0e0f11;
+      --surface: #16181c;
+      --border: #2a2d35;
+      --accent: #4fffb0;
+      --accent2: #ff4f7b;
+      --accent3: #4f9fff;
+      --text: #e8eaf0;
+      --muted: #6b7080;
+      --radius: 12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      padding: 40px 20px 60px;
+    }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    .wrapper {
+      max-width: 860px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    header {
+      margin-bottom: 48px;
+    }
+    .badge {
+      display: inline-block;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 3px 10px;
+      border-radius: 100px;
+      margin-bottom: 14px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(28px, 5vw, 48px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      background: linear-gradient(135deg, var(--text) 30%, var(--muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 300;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 30px;
+      margin-bottom: 20px;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: #3a3f4e; }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .method-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .tag-post  { background: rgba(79,255,176,0.12); color: var(--accent); }
+    .tag-get   { background: rgba(79,159,255,0.12); color: var(--accent3); }
+    .tag-put   { background: rgba(255,200,50,0.12); color: #ffc832; }
+    .tag-del   { background: rgba(255,79,123,0.12); color: var(--accent2); }
+
+    .card h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    /* Inputs */
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    input[type="text"], input[type="email"], input[type="number"] {
+      flex: 1;
+      min-width: 120px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input::placeholder { color: var(--muted); }
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,255,176,0.08);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn-green  { background: var(--accent);  color: #0e0f11; }
+    .btn-blue   { background: var(--accent3); color: #0e0f11; }
+    .btn-yellow { background: #ffc832;        color: #0e0f11; }
+    .btn-red    { background: var(--accent2); color: #fff; }
+    .btn-ghost  { background: var(--border);  color: var(--text); }
+
+    .btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); filter: brightness(0.95); }
+
+    /* Table */
+    .table-wrap {
+      margin-top: 20px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead tr { background: #1c1f26; }
+    th {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.02); }
+    .id-cell {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .empty-row td {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px;
+      font-style: italic;
+      font-size: 13px;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 20px;
+      font-size: 13px;
+      font-family: 'DM Mono', monospace;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+      max-width: 320px;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    #toast.success .dot { background: var(--accent); }
+    #toast.error   .dot { background: var(--accent2); }
+
+    /* Search row */
+    .search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 540px) {
+      .card { padding: 20px 16px; }
+      .input-row, .search-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <div class="badge">&#x25CF; PHP REST API</div>
+    <h1>Dashboard Utenti</h1>
+    <p class="subtitle">Client HTML — operazioni CRUD sulla tabella <code style="color:var(--accent);font-family:'DM Mono',monospace">persona</code></p>
+  </header>
+
+  <!-- POST -->
+  <div class="card">
+    <div class="card-header">
+      <span class="method-tag tag-post">POST</span>
+      <h2>Aggiungi Utente</h2>
+    </div>
+    <div class="input-row">
+      <input type="text"  id="post-nome"  placeholder="Nome"/>
+      <input type="email" id="post-email" placeholder="Email"/>
+      <button class="btn btn-green" onclick="addUser()">Inserisci</button>
+    </div>
+  </div>
+
+  <!-- GET -->
+  <div class="card">
+    <div class="card-header">
+      <span class="method-tag tag-get">GET</span>
+      <h2>Cerca Utenti</h2>
+    </div>
+    <div class="search-row">
+      <input type="text" id="search-nome" placeholder="Cerca per Nome esatto (lascia vuoto per tutti)"/>
+      <button class="btn btn-blue"  onclick="searchUsers()">Cerca</button>
+      <button class="btn btn-ghost" onclick="loadAll()">Vedi Tutti</button>
+    </div>
+    <div class="table-wrap" id="table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Nome</th><th>Email</th></tr>
+        </thead>
+        <tbody id="user-table-body">
+          <tr class="empty-row"><td colspan="3">Premi "Vedi Tutti" per caricare gli utenti</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PUT -->
+  <div class="card">
+    <div class="card-header">
+      <span class="method-tag tag-put">PUT</span>
+      <h2>Modifica Utente</h2>
+    </div>
+    <div class="input-row">
+      <input type="number" id="put-id"    placeholder="ID Utente" style="max-width:120px"/>
+      <input type="text"   id="put-nome"  placeholder="Nuovo Nome"/>
+      <input type="email"  id="put-email" placeholder="Nuova Email"/>
+      <button class="btn btn-yellow" onclick="updateUser()">Aggiorna</button>
+    </div>
+  </div>
+
+  <!-- DELETE -->
+  <div class="card">
+    <div class="card-header">
+      <span class="method-tag tag-del">DELETE</span>
+      <h2>Elimina Utente</h2>
+    </div>
+    <div class="input-row">
+      <input type="number" id="del-id" placeholder="ID Utente da eliminare" style="max-width:200px"/>
+      <button class="btn btn-red" onclick="deleteUser()">Elimina</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div id="toast"><span class="dot"></span><span id="toast-msg"></span></div>
+
+<script>
+  const API_URL = 'http://localhost/workspace/crud_app/utenti.php';
+
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.className = 'show ' + type;
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.className = '', 3000);
+  }
+
+  function renderTable(data) {
+    const tbody = document.getElementById('user-table-body');
+    if (!data || data.length === 0) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="3">Nessun utente trovato</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.map(u => `
+      <tr>
+        <td class="id-cell">#${u.id}</td>
+        <td>${escHtml(u.nome)}</td>
+        <td>${escHtml(u.email)}</td>
+      </tr>
+    `).join('');
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  async function loadAll() {
+    try {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+      renderTable(data);
+    } catch(e) {
+      showToast('Errore di connessione al server', 'error');
+    }
+  }
+
+  async function searchUsers() {
+    const nome = document.getElementById('search-nome').value.trim();
+    try {
+      const res = await fetch(API_URL);
+      let data = await res.json();
+      if (nome) {
+        data = data.filter(u => u.nome.toLowerCase() === nome.toLowerCase());
+      }
+      renderTable(data);
+    } catch(e) {
+      showToast('Errore di connessione al server', 'error');
+    }
+  }
+
+  async function addUser() {
+    const nome  = document.getElementById('post-nome').value.trim();
+    const email = document.getElementById('post-email').value.trim();
+    if (!nome || !email) { showToast('Inserisci nome ed email', 'error'); return; }
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nome, email })
+      });
+      const data = await res.json();
+      showToast(data.message || 'Utente creato', res.ok ? 'success' : 'error');
+      document.getElementById('post-nome').value  = '';
+      document.getElementById('post-email').value = '';
+      loadAll();
+    } catch(e) {
+      console.error(e);
+      showToast('Errore di connessione al server', 'error');
+    }
+  }
+
+  async function updateUser() {
+    const id    = document.getElementById('put-id').value.trim();
+    const nome  = document.getElementById('put-nome').value.trim();
+    const email = document.getElementById('put-email').value.trim();
+    if (!id || !nome || !email) { showToast('Tutti i campi sono obbligatori', 'error'); return; }
+    try {
+      const res = await fetch(API_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: parseInt(id), nome, email })
+      });
+      const data = await res.json();
+      showToast(data.message || 'Utente aggiornato');
+      document.getElementById('put-id').value    = '';
+      document.getElementById('put-nome').value  = '';
+      document.getElementById('put-email').value = '';
+      loadAll();
+    } catch(e) {
+      showToast('Errore di connessione al server', 'error');
+    }
+  }
+
+  async function deleteUser() {
+    const id = document.getElementById('del-id').value.trim();
+    if (!id) { showToast('Inserisci un ID', 'error'); return; }
+    if (!confirm(`Eliminare l'utente con ID ${id}?`)) return;
+    try {
+      const res = await fetch(API_URL, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: parseInt(id) })
+      });
+      const data = await res.json();
+      showToast(data.message || 'Utente eliminato', res.ok ? 'success' : 'error');
+      document.getElementById('del-id').value = '';
+      loadAll();
+    } catch(e) {
+      console.error(e);
+      showToast('Errore di connessione al server', 'error');
+    }
+  }
+</script>
+</body>
+</html>
