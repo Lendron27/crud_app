@@ -27,10 +27,10 @@ Questa è una semplice applicazione CRUD per la gestione di utenti, realizzata c
 2. Crea la tabella `persona` con la struttura seguente:
 
 ```sql
-CREATE DATABASE IF NOT EXISTS Web_utenti;
+CREATE DATABASE Web_utenti;
 USE Web_utenti;
 
-CREATE TABLE IF NOT EXISTS persona (
+CREATE TABLE persona (
   id INT AUTO_INCREMENT PRIMARY KEY,
   nome VARCHAR(255) NOT NULL,
   email VARCHAR(255) NOT NULL
